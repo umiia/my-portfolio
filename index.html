@@ -6,16 +6,17 @@
   <title>海 Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=M+PLUS+Rounded+1c:wght@100..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=M+PLUS+Rounded+1c:wght@100..900&family=Playfair+Display&family=Shippori+Mincho&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
   <header>
     <h1 class="header-logo">
-  <a href="#">
-    <img src="images/IMG_1552.png" alt="umi" class="logo-img">
-  </a>
+      <a href="#">
+        <img src="images/IMG_1552.png" alt="umi" class="logo-img">
+      </a>
+    </h1>
     <nav>
       <ul>
         <!-- ナビ要素が入る場合 -->
@@ -27,9 +28,8 @@
     </nav>
   </header>
 
-  <!-- 画像上のタイトル -->
-
   <main>
+    <!-- 画像上のタイトル -->
     <section class="main">
       <div class="container">
         <div class="title">
@@ -39,107 +39,410 @@
     </section>
 
     <!-- サイト二段目 -->
-     
-   <section class="about-section">
-  <!-- タイトル部分 -->
-  <h2 class="about-title"></h2>
+    <section class="about-section">
+      <div class="about-container">
+        <div class="about-image">
+          <img src="images/DSC_1662.jpeg" alt="">
+        </div>
 
-  <!-- 写真とテキストのセット -->
-  <div class="about-container">
-    <div class="about-image">
-        <img src="images/DSC_1662.jpeg" alt="">
-    </div>
+        <div class="about-content">
+          <h3 class="about-name">UMI / うみ</h3>
+          <p class="about-job">Photographer / Graphic design</p>
 
-    <div class="about-content">
-      <h3 class="about-name">UMI / うみ</h3>
-      <p></p>
-      <p class="about-job">Photographer / Graphic design</p>
-      
+          <blockquote class="statement">
+            青を基調とした色彩表現と透明感。<br>
+            静かな一瞬と、空間の記憶を記録する。
+          </blockquote>
 
-      <blockquote class="statement">
-      青を基調とした色彩表現と透明感。<br>
-      静かな一瞬と、空間の記憶を記録する。
-    </blockquote>
+          <div class="about-text">
+            <p>2007年生まれ、長野県出身。</p>
+            <p>長野県と新潟県を中心に活動中。</p>
+            <p>使用アプリケーション</p>
+            <p>Lightroom Classic / Photoshop / Illustrator</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <div class="about-text">
-       <p>2007年生まれ、長野県出身。</p>
-       <p>長野県と新潟県を中心に活動中。</p>
-       <p>使用アプリケーション</p>
-       <p>Lightroom Classic / Photoshop / Illustrator</p>
+    <!-- ワークス：写真の壁（写真は下の script の WORKS から自動で並ぶ） -->
+    <section id="works" class="works-section" aria-label="WORKS">
+      <div class="works-viewport">
+        <div class="works-canvas"></div>
       </div>
 
-      <!-- ワークスペース -->
-
-      <!-- スライドショー -->
-</section id="works" class="works-section">
-    <h2 class="section-title">WORKS</h2>
-
-       <div class="slideshow-container">
-
-        <img src="images/DSC_1360.jpeg" alt="" class="slide">
-        <img src="images/SnapInsta.to_543801047_17853361830535765_1311947479767251634_n.jpg" alt="" class="slide">
-        <div class="dots-container">
-
-            <span class="dot active" onclick="currentSlide(1)"></span>
-            <span class="dot" onclick="currentSlide(2)"></span>
-        </div>
-    </div>
-
-    <script>
-        let slideIndex = 1;
-    let slideInterval;           
-    const intervalTime = 4000; 
-    showSlides(slideIndex);
-    startAutoSlide();           
-
-    function startAutoSlide() {
-    slideInterval = setInterval(() => {
-        plusSlides(1); 
-    }, intervalTime);
-}
-
-    function resetAutoSlide() {
-    clearInterval(slideInterval); 
-    startAutoSlide();             
-}
-
-
-    function plusSlides(n) {
-    showSlides(slideIndex += n);
-    resetAutoSlide(); 
-}
-
-
-    function currentSlide(n) {
-    showSlides(slideIndex = n);
-    resetAutoSlide(); 
-}
-
-
-    function showSlides(n) {
-    let i;
-    let slides = document.getElementsByClassName("slide");
-    let dots = document.getElementsByClassName("dot");
-    
-    if (n > slides.length) { slideIndex = 1; }
-    if (n < 1) { slideIndex = slides.length; }
-    
-    
-    for (i = 0; i < slides.length; i++) {
-        slides[i].classList.remove("active");
-    }
-    
-    
-    for (i = 0; i < dots.length; i++) {
-        dots[i].classList.remove("active");
-    }
-    
-    slides[slideIndex - 1].classList.add("active");
-    dots[slideIndex - 1].classList.add("active");
-}
-
-
-    </script>
+      <nav class="works-tabs" aria-label="撮影の種類">
+        <button type="button" class="works-tab" data-category="corporate">WORK</button>
+        <button type="button" class="works-tab" data-category="personal">PORTFOLIO</button>
+      </nav>
+    </section>
   </main>
+
+  <!-- 作品の詳細（写真を押すと表示） -->
+  <div id="detail" class="detail" role="dialog" aria-modal="true" aria-label="作品の詳細">
+    <button type="button" class="detail-close" aria-label="閉じる">&times;</button>
+    <img class="detail-img" id="detailImg" alt="">
+    <div class="detail-text">
+      <p class="detail-category" id="detailCategory"></p>
+      <h3 class="detail-title" id="detailTitle"></h3>
+      <p class="detail-body" id="detailText"></p>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 
+    //   category: 'corporate'（企業撮影） / 'personal'（個人制作）
+    //   image   : 写真のファイル
+    //   title   : タイトル
+    //   text    : 説明文
+    // ==========================================
+    const WORKS = [
+      { category: 'personal', image: 'images/DSC_4037-1.jpg', title: 'Untitled 01', text: 'ここに作品の説明を書きます。' },
+      { category: 'personal', image: 'images/DSC_2682-1.jpg', title: 'Untitled 02', text: 'ここに作品の説明を書きます。' },
+      { category: 'personal', image: 'images/DSC_2823.jpg',   title: 'Untitled 03', text: 'ここに作品の説明を書きます。' },
+      { category: 'personal', image: 'images/DSC_4021-1.jpg',   title: 'Untitled 04', text: 'ここに作品の説明を書きます。' },
+      { category: 'personal', image: 'images/DSC_3320-1.jpg',   title: 'Untitled 05', text: 'ここに作品の説明を書きます。' },
+      { category: 'personal', image: 'images/DSC_3449-1.jpg',   title: 'Untitled 06', text: 'ここに作品の説明を書きます。' }
+    
+    ];
+
+    const CATEGORY_LABEL = { corporate: 'WORK', personal: 'PORTFOLIO' };
+
+    // 1ブロック（6列×4行）を隙間なく埋める割り付け：[列, 行, 横幅, 縦幅]
+    const TEMPLATE = [
+      [1, 1, 2, 2], [3, 1, 1, 1], [4, 1, 3, 1], [3, 2, 2, 1],
+      [5, 2, 2, 2], [1, 3, 1, 2], [2, 3, 2, 1], [4, 3, 1, 2],
+      [2, 4, 2, 1], [5, 4, 1, 1], [6, 4, 1, 1]
+    ];
+    const BLOCK_COLS = 6;
+    const BLOCK_ROWS = 4;
+
+    // 面は「2×2ブロック」を1セットにして、上下左右に繰り返す
+    // [ブロックの列, ブロックの行, カテゴリ]（市松模様に企業撮影と個人制作が並ぶ）
+    const LAYOUT = [
+      [0, 0, 'corporate'], [1, 0, 'personal'],
+      [0, 1, 'personal'],  [1, 1, 'corporate']
+    ];
+
+    const viewport = document.querySelector('.works-viewport');
+    const canvas = document.querySelector('.works-canvas');
+    const tabs = document.querySelectorAll('.works-tab');
+
+    const mod = (n, m) => ((n % m) + m) % m;
+
+    // ---------- 壁を組み立てる ----------
+    let cell = 0, periodW = 0, periodH = 0;
+
+    function calcCell() {
+      const w = window.innerWidth;
+      if (w < 700) return Math.max(100, w * 0.3);
+      return Math.min(Math.max(w * 0.13, 150), 260); // 写真1マスの大きさ
+    }
+
+    function buildPeriod() {
+      const period = document.createElement('div');
+      period.className = 'works-period';
+      period.style.width = periodW + 'px';
+      period.style.height = periodH + 'px';
+
+      const counters = { corporate: 0, personal: 0 };
+
+      LAYOUT.forEach(function (entry) {
+        const bx = entry[0], by = entry[1], category = entry[2];
+        const list = WORKS.filter(function (w) { return w.category === category; });
+
+        const block = document.createElement('div');
+        block.className = 'works-block';
+        block.style.left = (bx * BLOCK_COLS * cell) + 'px';
+        block.style.top = (by * BLOCK_ROWS * cell) + 'px';
+        block.style.width = (BLOCK_COLS * cell) + 'px';
+        block.style.height = (BLOCK_ROWS * cell) + 'px';
+
+        if (list.length === 0) {
+          // 写真がまだ無いカテゴリは「準備中」
+          const empty = document.createElement('div');
+          empty.className = 'work-empty';
+          empty.textContent = '準備中';
+          block.appendChild(empty);
+        } else {
+          TEMPLATE.forEach(function (slot) {
+            const work = list[counters[category] % list.length];
+            counters[category]++;
+
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'work-item';
+            item.dataset.index = WORKS.indexOf(work);
+            item.style.left = ((slot[0] - 1) * cell) + 'px';
+            item.style.top = ((slot[1] - 1) * cell) + 'px';
+            item.style.width = (slot[2] * cell) + 'px';
+            item.style.height = (slot[3] * cell) + 'px';
+
+            const img = new Image();
+            img.src = work.image;
+            img.alt = work.title;
+            img.loading = 'lazy';
+            img.draggable = false;
+
+            item.appendChild(img);
+            block.appendChild(item);
+          });
+        }
+
+        period.appendChild(block);
+      });
+
+      return period;
+    }
+
+    function rebuild() {
+      cell = calcCell();
+      periodW = 2 * BLOCK_COLS * cell;
+      periodH = 2 * BLOCK_ROWS * cell;
+
+      const copiesX = Math.ceil(viewport.clientWidth / periodW) + 1;
+      const copiesY = Math.ceil(viewport.clientHeight / periodH) + 1;
+
+      canvas.textContent = '';
+      const proto = buildPeriod();
+
+      for (let j = 0; j < copiesY; j++) {
+        for (let i = 0; i < copiesX; i++) {
+          const p = proto.cloneNode(true);
+          p.style.left = (i * periodW) + 'px';
+          p.style.top = (j * periodH) + 'px';
+          canvas.appendChild(p);
+        }
+      }
+    }
+
+    // ---------- カメラ（今どこを見ているか） ----------
+    let camX = 0, camY = 0;               // 見ている位置
+    let targetX = null, targetY = null;   // タブで移動中の行き先
+    let velX = 0, velY = 0;               // 離したあとの勢い
+    let dragging = false, moved = false;
+    let startX = 0, startY = 0, lastX = 0, lastY = 0, lastT = 0;
+    let activeCategory = null;
+
+    // そのカテゴリの場所のうち、いちばん近いところへ移動
+    function goToCategory(category, instant) {
+      const vw = viewport.clientWidth;
+      const vh = viewport.clientHeight;
+      let best = null;
+
+      LAYOUT.forEach(function (entry) {
+        if (entry[2] !== category) return;
+        const cx = (entry[0] * BLOCK_COLS + BLOCK_COLS / 2) * cell - vw / 2;
+        const cy = (entry[1] * BLOCK_ROWS + BLOCK_ROWS / 2) * cell - vh / 2;
+        const dx = mod(cx - camX + periodW / 2, periodW) - periodW / 2;
+        const dy = mod(cy - camY + periodH / 2, periodH) - periodH / 2;
+        const d = dx * dx + dy * dy;
+        if (!best || d < best.d) best = { dx: dx, dy: dy, d: d };
+      });
+
+      if (!best) return;
+      velX = 0;
+      velY = 0;
+
+      if (instant) {
+        camX += best.dx;
+        camY += best.dy;
+        targetX = targetY = null;
+      } else {
+        targetX = camX + best.dx;
+        targetY = camY + best.dy;
+      }
+    }
+
+    function updateActiveTab() {
+      const bx = Math.floor(mod(camX + viewport.clientWidth / 2, periodW) / (BLOCK_COLS * cell));
+      const by = Math.floor(mod(camY + viewport.clientHeight / 2, periodH) / (BLOCK_ROWS * cell));
+      LAYOUT.forEach(function (entry) {
+        if (entry[0] === bx && entry[1] === by && entry[2]) activeCategory = entry[2];
+      });
+    }
+
+    let lastTime = performance.now();
+
+    function tick(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (!dragging) {
+        if (targetX !== null) {
+          // タブを押したあと：行き先へゆっくり移動
+          camX += (targetX - camX) * 0.08;
+          camY += (targetY - camY) * 0.08;
+          if (Math.abs(targetX - camX) < 0.5 && Math.abs(targetY - camY) < 0.5) {
+            camX = targetX;
+            camY = targetY;
+            targetX = targetY = null;
+          }
+        } else if (velX || velY) {
+          // 離したあと：勢いでスーッと動いて止まる
+          camX += velX * dt;
+          camY += velY * dt;
+          const friction = Math.pow(0.04, dt);
+          velX *= friction;
+          velY *= friction;
+          if (Math.hypot(velX, velY) < 5) velX = velY = 0;
+        }
+      }
+
+      canvas.style.transform =
+        'translate3d(' + (-mod(camX, periodW)) + 'px,' + (-mod(camY, periodH)) + 'px,0)';
+
+      updateActiveTab();
+      requestAnimationFrame(tick);
+    }
+
+    // ---------- つまんで動かす（ドラッグ） ----------
+    viewport.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startX = lastX = e.clientX;
+      startY = lastY = e.clientY;
+      lastT = performance.now();
+      velX = velY = 0;
+      targetX = targetY = null;
+      leaveScroll = 0;
+    });
+
+    viewport.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+
+      if (!moved) {
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) < 5) return;
+        moved = true;
+        viewport.classList.add('is-dragging');
+        try { viewport.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+
+      const now = performance.now();
+      const dt = Math.max(now - lastT, 1) / 1000;
+      const dx = e.clientX - lastX;
+      // スマホは縦のスワイプをページのスクロールに使うので、横だけ動かす
+      const dy = e.pointerType === 'touch' ? 0 : e.clientY - lastY;
+
+      camX -= dx;
+      camY -= dy;
+      velX = velX * 0.6 + (-dx / dt) * 0.4;
+      velY = velY * 0.6 + (-dy / dt) * 0.4;
+
+      lastX = e.clientX;
+      lastY = e.clientY;
+      lastT = now;
+    });
+
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      viewport.classList.remove('is-dragging');
+      // 止めてから離したときは、勢いをつけない
+      if (performance.now() - lastT > 80) velX = velY = 0;
+    }
+
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+
+    const worksSection = document.querySelector('.works-section');
+    let leaveScroll = 0;
+
+    worksSection.addEventListener('wheel', function (e) {
+      let dx = e.deltaX;
+      let dy = e.deltaY;
+      if (e.deltaMode === 1) {
+        dx *= 16;
+        dy *= 16;
+      } else if (e.deltaMode === 2) {
+        dx *= viewport.clientWidth;
+        dy *= viewport.clientHeight;
+      }
+
+      const covering = worksSection.getBoundingClientRect().top <= 8;
+      if (!covering) {
+        leaveScroll = 0;
+        return;
+      }
+
+      const goingUp = dy < 0;
+      const mostlyVertical = Math.abs(dy) >= Math.abs(dx) * 0.85;
+
+      if (goingUp && mostlyVertical) {
+        leaveScroll += -dy;
+        if (leaveScroll > 80) return;
+      } else {
+        leaveScroll = 0;
+      }
+
+      e.preventDefault();
+      targetX = targetY = null;
+      velX = velY = 0;
+      camX += dx;
+      camY += dy;
+    }, { passive: false });
+
+    // ---------- 作品の詳細 ----------
+    const detail = document.getElementById('detail');
+    const detailImg = document.getElementById('detailImg');
+    const detailCategory = document.getElementById('detailCategory');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailText = document.getElementById('detailText');
+
+    function openDetail(work) {
+      detailImg.src = work.image;
+      detailImg.alt = work.title;
+      detailCategory.textContent = CATEGORY_LABEL[work.category] || '';
+      detailTitle.textContent = work.title;
+      detailText.textContent = work.text;
+      detail.classList.add('is-open');
+    }
+
+    function closeDetail() {
+      detail.classList.remove('is-open');
+    }
+
+    // ドラッグのあとは開かない（押しただけのときだけ開く）
+    canvas.addEventListener('click', function (e) {
+      const item = e.target.closest('.work-item');
+      if (!item || moved) return;
+      openDetail(WORKS[item.dataset.index]);
+    });
+
+    detail.addEventListener('click', function (e) {
+      if (e.target === detail || e.target.closest('.detail-close')) closeDetail();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeDetail();
+    });
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        goToCategory(tab.dataset.category, false);
+      });
+    });
+
+    // ---------- 画面サイズが変わったら組み直す ----------
+    let resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        const oldCell = cell;
+        rebuild();
+        const ratio = cell / oldCell;
+        camX *= ratio;
+        camY *= ratio;
+        if (targetX !== null) { targetX *= ratio; targetY *= ratio; }
+        velX = velY = 0;
+      }, 150);
+    });
+
+    // ---------- 開始 ----------
+    rebuild();
+    goToCategory('personal', true);
+    requestAnimationFrame(tick);
+  </script>
 </body>
 </html>
