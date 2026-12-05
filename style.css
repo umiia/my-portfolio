@@ -1,7 +1,10 @@
-CSS
 /* ==========================================
    1. 基本設定
    ========================================== */
+:root {
+  --accent: #ff174f;
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -21,119 +24,113 @@ a {
  
  
 /* ==========================================
-   2. ヘッダー
+   1.5 ロード画面 (.loader)
    ========================================== */
-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: 10;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.9) 0%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  padding: 5px;
-  text-align: center;
-}
- 
-header h1 {
-  font-size: 10px;
-  margin-bottom: 5px;
-}
- 
-header nav ul {
-  display: flex;
-  justify-content: space-around;
-  list-style: none;
-}
- 
-header nav ul li a {
-  font-family: "Playfair Display", serif;
-  font-size: 15px;
-  color: #000;
-  opacity: 0.5;
-  transition: opacity 0.3s ease;
-}
- 
-header nav ul li a:hover {
-  opacity: 1;
-}
- 
-/* ロゴ：ピントが合い、書かれるように現れて、ふわふわ浮かぶ */
-.header-logo a {
-  display: block;
-  width: fit-content;
-  margin: 0 auto;
-  animation: logoFloat 6s ease-in-out 1.8s infinite;
-}
- 
-.header-logo .logo-img {
-  height: 90px;
-  width: auto;
-  display: block;
-  margin: 0 auto;
-  animation:
-    logoFocus 1.6s cubic-bezier(0.3, 0.1, 0.2, 1) 0.2s both,
-    logoWrite 2.8s cubic-bezier(0.55, 0, 0.25, 1) 0.2s both;
-  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
- 
-.header-logo a:hover .logo-img {
-  transform: scale(1.06);
-}
- 
-@keyframes logoFocus {
-  from { opacity: 0; filter: blur(12px); }
-  to   { opacity: 1; filter: blur(0); }
-}
- 
-@keyframes logoFloat {
-  0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-  50%      { transform: translateY(-8px) rotate(-1.8deg) scale(1.02); }
-}
- 
-@keyframes logoWrite {
-  from { clip-path: inset(0 100% 0 0); }
-  to   { clip-path: inset(0 0 0 0); }
-}
- 
- 
-/* ==========================================
-   3. トップ画面 (.main)
-   ========================================== */
-.main {
-  position: relative;
-  width: 100%;
-  height: 100vh;
-  height: 100svh;
-  min-height: 560px;
+html.is-loading,
+html.is-loading body {
   overflow: hidden;
-  background: #cfdde9;
 }
- 
-.hero-bg {
-  position: absolute;
+
+.loader {
+  position: fixed;
   inset: 0;
-  background-image: url("./images/DSC_1662 (1).jpeg");
-  background-size: cover;
-  background-position: center;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #f0f0f0;
+  transition: transform 0.9s cubic-bezier(0.77, 0, 0.18, 1);
 }
- 
-/* 写真の上にかける薄いベール（下を青く、上を白く） */
-.hero-veil {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to top, rgba(14, 40, 70, 0.55) 0%, rgba(14, 40, 70, 0) 48%),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 22%);
+
+.loader.is-done {
+  transform: translateY(-100%);
   pointer-events: none;
 }
+
+.loader-text {
+  position: relative;
+  width: min(100%, 1200px);
+  height: 1.4em;
+  margin: 0;
+  font-family: "Archivo", "Arial Black", "Helvetica Neue", sans-serif;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125;
+  font-size: clamp(20px, 4vw, 56px);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: #000;
+}
+
+.loader-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42em;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-stage.is-active { opacity: 1; }
+
+.loader-stage.is-exiting {
+  animation: loaderStageExit 0.36s cubic-bezier(0.65, 0, 0.8, 0.2) both;
+}
+
+.loader-word { display: inline-flex; }
+.loader-word.is-accent { color: var(--accent); }
+
+/* 文字ごとの窓。下から上がる登場モーションはそのまま使う */
+.loader-char {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.loader-char > span {
+  display: inline-block;
+  transform: translateY(115%);
+}
+
+.loader-stage.is-play .loader-char > span {
+  animation: loaderRise 0.58s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes loaderRise {
+  from { transform: translateY(115%); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes loaderStageExit {
+  from { opacity: 1; transform: translateY(0); }
+  to   { opacity: 0; transform: translateY(-115%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    transition: opacity 0.4s ease;
+  }
+  .loader.is-done {
+    transform: none;
+    opacity: 0;
+  }
+  .loader-char > span,
+  .loader-stage.is-play .loader-char > span {
+    transform: none;
+    animation: none;
+  }
+}
+
+
+/* トップ画面 (.main) は「2. ホーム」で定義する */
  
- 
+
 /* ==========================================
-   4. ABOUT (.about-section)
+   3. ABOUT (.about-section)
    ========================================== */
 .about-section {
   position: relative;
@@ -260,269 +257,371 @@ header nav ul li a:hover {
  
  
 /* ==========================================
-   5. WORKS (.works-section)
+   4. WORK SPACE — full-screen Cover Flow
    ========================================== */
 .works-section {
   position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100vh;
   height: 100dvh;
+  min-height: 620px;
+  padding: clamp(22px, 3.2vw, 48px) clamp(20px, 5vw, 84px) clamp(22px, 3vh, 38px);
   overflow: hidden;
-  background: #fff;
-  overscroll-behavior: none;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(255,255,255,.96), rgba(245,245,245,.9) 46%, transparent 78%),
+    linear-gradient(135deg, #ededed 0%, #fbfbfb 52%, #e4e4e4 100%);
 }
- 
-.works-viewport {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  cursor: grab;
-  touch-action: pan-y;
-  overscroll-behavior: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
- 
-.works-viewport.is-dragging {
-  cursor: grabbing;
-}
- 
-/* 動いている間は、写真を押せないようにする */
-.works-viewport.is-moving .work-item {
-  pointer-events: none;
-}
- 
-.works-canvas {
-  position: absolute;
-  left: 0;
-  top: 0;
-  will-change: transform;
-}
- 
-.works-period,
-.works-block {
-  position: absolute;
-}
- 
-.work-item {
-  position: absolute;
-  display: block;
-  padding: 0;
-  border: none;
-  background: #dde6ee;
-  overflow: hidden;
-  cursor: pointer;
-}
- 
-.work-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  pointer-events: none;
-  -webkit-user-drag: none;
-  opacity: 0.9;
-  transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s ease;
-}
- 
-.work-item:hover img {
-  transform: scale(1.06);
-  opacity: 1;
-}
- 
-/* 触れたとき、下から青い影が出る */
-.work-item::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(20, 50, 85, 0.5) 0%, rgba(20, 50, 85, 0) 55%);
-  opacity: 0;
-  transition: opacity 0.5s ease;
-  pointer-events: none;
-}
- 
-.work-item:hover::after {
-  opacity: 1;
-}
- 
-.work-caption {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 12px;
-  z-index: 1;
-  font-family: "Shippori Mincho", "Yu Mincho", "游明朝", serif;
-  font-size: 12px;
-  letter-spacing: 0.15em;
-  color: #fff;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  opacity: 0;
-  transform: translateY(8px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
-  pointer-events: none;
-}
- 
-.work-item:hover .work-caption {
-  opacity: 1;
-  transform: translateY(0);
-}
- 
-/* 写真がまだ無いカテゴリの「準備中」 */
-.work-empty {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #e1e8ee;
-  font-family: "Shippori Mincho", "Yu Mincho", "游明朝", serif;
-  font-size: 14px;
-  letter-spacing: 0.2em;
-  color: #7b8a96;
-}
- 
-/* WORK / PORTFOLIO の切り替え */
+
 .works-tabs {
   position: absolute;
-  right: 36px;
-  bottom: 32px;
-  z-index: 5;
+  right: clamp(20px, 5vw, 84px);
+  bottom: clamp(20px, 4vh, 48px);
+  z-index: 8;
+  display: flex;
+  align-items: stretch;
+  padding: 4px;
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(25,25,25,.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.works-tabs-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: 0;
+  width: var(--tab-width, 116px);
+  background: #111;
+  transform: translateX(var(--tab-x, 4px));
+  transition: transform .38s cubic-bezier(.2,.8,.2,1), width .38s cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+
+.works-tab {
+  position: relative;
+  z-index: 1;
+  min-width: 116px;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: #333;
+  font: 700 11px/1 Arial, sans-serif;
+  letter-spacing: .12em;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+
+.works-tab:hover,
+.works-tab:focus-visible,
+.works-tab.is-active { color: #fff; }
+
+.works-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+
+.coverflow-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 10px -10px 6px;
+}
+
+.coverflow-stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  perspective: 1200px;
+  touch-action: pan-y;
+}
+
+.coverflow-card {
+  position: absolute;
+  top: 50%;
+  display: block;
+  width: var(--cover-size, 420px);
+  height: var(--cover-size, 420px);
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 2px;
+  background: #ddd;
+  box-shadow: 0 22px 44px rgba(26,28,32,.18), 0 3px 8px rgba(0,0,0,.08);
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition:
+    left .68s cubic-bezier(.2,.75,.2,1),
+    transform .68s cubic-bezier(.2,.75,.2,1),
+    opacity .5s ease,
+    filter .5s ease;
+}
+
+.coverflow-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.coverflow-card.is-current {
+  z-index: 4;
+  left: 50%;
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+.coverflow-card.is-prev,
+.coverflow-card.is-next {
+  z-index: 3;
+  opacity: .86;
+  filter: saturate(.78);
+}
+
+.coverflow-card.is-prev {
+  left: 20%;
+  transform: translate(-50%, -50%) perspective(900px) rotateY(50deg) scale(.78);
+}
+
+.coverflow-card.is-next {
+  left: 80%;
+  transform: translate(-50%, -50%) perspective(900px) rotateY(-50deg) scale(.78);
+}
+
+.coverflow-card.is-far-prev,
+.coverflow-card.is-far-next {
+  z-index: 1;
+  opacity: .38;
+  filter: saturate(.55);
+}
+
+.coverflow-card.is-far-prev {
+  left: 1%;
+  transform: translate(-50%, -50%) perspective(900px) rotateY(58deg) scale(.62);
+}
+
+.coverflow-card.is-far-next {
+  left: 99%;
+  transform: translate(-50%, -50%) perspective(900px) rotateY(-58deg) scale(.62);
+}
+
+.coverflow-card.is-hidden {
+  z-index: 0;
+  left: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(.5);
+}
+
+.coverflow-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.coverflow-empty {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #222;
+  font-family: Arial, sans-serif;
 }
- 
-.works-tab {
-  padding: 8px 0;
-  border: none;
-  background: none;
-  font-family: "Shippori Mincho", "Yu Mincho", "游明朝", serif;
-  font-size: 18px;
-  letter-spacing: 0.22em;
-  color: #0e1a2b;
-  text-shadow: 0 0 10px rgba(238, 242, 245, 0.95), 0 0 4px rgba(238, 242, 245, 0.9);
-  opacity: 0.4;
-  cursor: pointer;
-  transition: opacity 0.35s ease;
+
+.coverflow-empty span {
+  color: #999;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .22em;
 }
- 
-.works-tab:hover,
-.works-tab:focus-visible {
-  opacity: 0.95;
-  outline: none;
+
+.coverflow-empty strong {
+  font-size: clamp(22px, 3vw, 42px);
+  letter-spacing: .12em;
 }
- 
+
+.coverflow-empty p {
+  margin: 0;
+  color: #888;
+  font: 12px/1.5 Arial, sans-serif;
+}
+
 @media (max-width: 700px) {
-  .works-tabs {
-    right: 18px;
-    bottom: 20px;
-    gap: 6px;
+  .works-section {
+    min-height: 560px;
+    padding: 16px 12px;
   }
- 
-  .works-tab {
-    font-size: 15px;
-    letter-spacing: 0.16em;
-  }
+
+  .coverflow-main { margin: 0 -8px; }
+  .works-tabs { right: 16px; bottom: 18px; }
+  .works-tab { min-width: 104px; padding: 11px 12px; font-size: 10px; }
 }
- 
- 
+
 /* ==========================================
-   6. 作品の詳細モーダル (.detail)
+   5. 作品の詳細 — フルスクリーン写真
    ========================================== */
+body.detail-open { overflow: hidden; }
+
 .detail {
   position: fixed;
   inset: 0;
   z-index: 1000;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  overflow: hidden;
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  cursor: pointer;
-  transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+  background: #111;
+  cursor: default;
+  transition: opacity .35s ease, visibility 0s linear .35s;
 }
- 
+
 .detail.is-open {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
-  transition: opacity 0.45s ease, visibility 0s;
+  transition: opacity .35s ease, visibility 0s;
 }
- 
+
+.detail-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 25vw, 360px);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 64px);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  padding: clamp(24px, 5vw, 72px);
+  overflow: hidden;
+}
+
 .detail-img {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 0;
-  height: 0;
-  object-fit: cover;
-  box-shadow: 0 20px 50px rgba(30, 70, 110, 0.2);
-  transition:
-    left 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
-    top 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
-    width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1),
-    height 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
- 
-.detail-text {
-  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  will-change: transform;
+  transition: opacity .35s ease;
 }
- 
+
+.detail.img-ready .detail-img { opacity: 1; }
+
+.detail-text {
+  align-self: end;
+  min-width: 0;
+  padding: 0 0 clamp(18px, 5vh, 56px);
+  cursor: default;
+  color: #fff;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .45s ease, transform .45s ease;
+}
+
 .detail.is-shown .detail-text {
   opacity: 1;
   transform: none;
-  transition-delay: 0.35s;
+  transition-delay: .12s;
 }
- 
+
 .detail-category {
-  font-family: "Playfair Display", "Shippori Mincho", serif;
-  font-size: 12px;
-  letter-spacing: 0.25em;
-  color: #6f8aa3;
-  margin-bottom: 12px;
+  margin: 0 0 14px;
+  color: rgba(255,255,255,.58);
+  font: 700 11px/1.4 Arial, sans-serif;
+  letter-spacing: .22em;
 }
- 
+
 .detail-title {
-  font-family: "Playfair Display", "Shippori Mincho", serif;
-  font-size: 26px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  color: #111;
-  margin-bottom: 20px;
+  margin: 0;
+  color: #fff;
+  font: 600 clamp(24px, 3vw, 42px)/1.2 "Shippori Mincho", "Yu Mincho", serif;
+  letter-spacing: .04em;
+  overflow-wrap: anywhere;
 }
- 
-.detail-body {
-  font-family: "Shippori Mincho", "Yu Mincho", "游明朝", serif;
-  font-size: 14px;
-  line-height: 2;
-  letter-spacing: 0.1em;
-  color: #555;
-}
- 
+
 .detail-close {
   position: absolute;
-  top: 20px;
-  right: 30px;
-  border: none;
-  background: none;
-  color: #333;
-  font-size: 40px;
-  font-weight: 300;
-  line-height: 1;
+  top: clamp(12px, 2vw, 28px);
+  right: clamp(12px, 2vw, 28px);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.34);
+  border-radius: 50%;
+  background: rgba(20,20,20,.36);
+  color: #fff;
+  font: 300 32px/1 Arial, sans-serif;
   cursor: pointer;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
 }
- 
- 
+
+.detail-close:hover,
+.detail-close:focus-visible {
+  background: #fff;
+  color: #111;
+  transform: rotate(90deg);
+}
+
+.detail-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .detail-content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 10px;
+    padding: 64px 14px 14px;
+  }
+
+  .detail-img {
+    flex: 1 1 auto;
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .detail-text {
+    position: static;
+    flex: 0 0 auto;
+    padding: 10px 8px 14px;
+  }
+
+  .detail-title { font-size: clamp(23px, 7vw, 34px); }
+  .detail-close { width: 42px; height: 42px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail, .detail-text, .detail-close { transition-duration: .01ms; }
+}
+
 /* ==========================================
-   7. CONTACT（チケット型フォーム）
+   6. CONTACT（チケット型フォーム）
    ========================================== */
 .contact-section {
   position: relative;
@@ -705,6 +804,7 @@ header nav ul li a:hover {
  
 .contact-status {
   grid-column: 2;
+  min-height: 18px;
   font-size: 12px;
   line-height: 1.4;
   color: #667d80;
@@ -713,6 +813,19 @@ header nav ul li a:hover {
  
 .contact-status.is-error {
   color: #c86958;
+}
+ 
+.contact-status.is-success {
+  color: #4e8a6a;
+}
+ 
+/* 送信中は、ボタンを押せないことを示す */
+.contact-submit-row button.is-sending {
+  cursor: progress;
+}
+ 
+.contact-submit-row button.is-sending::before {
+  background: #cbb0a4;
 }
  
 /* --- 右側の半券 --- */
@@ -743,6 +856,17 @@ header nav ul li a:hover {
 .ticket-stub strong {
   font-size: 16px;
   letter-spacing: 0.04em;
+}
+ 
+.ticket-stub:focus-visible {
+  outline: 2px solid #e88f6f;
+  outline-offset: -4px;
+}
+ 
+/* 半券に触れている間は、破線が少し強調される */
+.ticket-stub:hover,
+.ticket-stub:focus-visible {
+  border-left-color: #232a2b;
 }
  
 /* ちぎったとき */
@@ -783,11 +907,289 @@ header nav ul li a:hover {
  
  
 /* ==========================================
-   8. 動きを減らす設定の人向け
+   7. 動きを減らす設定の人向け
    ========================================== */
 @media (prefers-reduced-motion: reduce) {
-  .header-logo a,
-  .header-logo .logo-img {
+  .work-item img,
+  .detail-img,
+  .detail-text {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* ==========================================
+   2. ホーム — 組版を主役にした表紙
+   （手元の実測 1794×1348 の比率に合わせてある）
+   ========================================== */
+html { scroll-behavior: auto; }
+
+.home-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: clamp(14px, 1.7vh, 26px) clamp(16px, 1.3vw, 30px) 0;
+  background: transparent;
+  text-align: left;
+}
+
+.home-contact-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .33em;
+  padding-bottom: .36em;
+  border-bottom: 0;
+  font: 700 clamp(16px, 1.6vw, 32px)/1 Arial, sans-serif;
+  letter-spacing: .015em;
+  position: relative;
+  transition: opacity .25s ease;
+}
+.home-contact-link span { font-size: 1.12em; font-weight: 400; }
+.home-contact-link::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: #111;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1);
+}
+
+.home-work-link {
+  min-width: clamp(130px, 16vw, 280px);
+  padding: .14em 1.45em;
+  box-sizing: border-box;
+  background: transparent;
+  color: #050505;
+  text-align: center;
+  font: 700 clamp(16px, 1.6vw, 32px)/1.05 Arial, sans-serif;
+  letter-spacing: .055em;
+  transition: background .25s ease, color .25s ease, transform .25s ease;
+}
+.home-contact-link:hover,
+.home-contact-link:focus-visible {
+  opacity: 1;
+}
+.home-work-link:hover,
+.home-work-link:focus-visible {
+  background: #050505;
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.main {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  padding: clamp(80px, 15.6vh, 230px) clamp(24px, 7.64vw, 150px) 0;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f8f8 100%);
+  color: #050505;
+}
+
+.home-mesh {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.home-title {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .07em;
+  width: 100%;
+  max-width: 100%;
+  color: #050505;
+  font-family: "Archivo", "Arial Black", "Helvetica Neue", sans-serif;
+  font-weight: 900;
+  font-stretch: 100%;
+  font-variation-settings: "wdth" 100;
+  letter-spacing: -.055em;
+  line-height: 1.12;
+}
+
+/* 横に長い画面では vh 側でも絞めて、縦のはみ出しを防ぐ */
+.home-title-main {
+  display: block;
+  white-space: nowrap;
+  font-size: clamp(40px, min(17.5vw, 22vh), 320px);
+}
+.home-title-sub {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: clamp(40px, min(17.5vw, 22vh), 320px);
+  letter-spacing: -.065em;
+}
+
+/* © の円。文字の © は円が二重になるので、円はCSS・中は C 一文字 */
+.copyright-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.22em;
+  height: 1.22em;
+  box-sizing: border-box;
+  border: .11em solid currentColor;
+  border-radius: 50%;
+  font-family: Arial, sans-serif;
+  font-size: .5em;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+/* --- メニューバー：赤は「触れた場所へ横にスライドする」だけ --- */
+/* 参照では帯自体に余白がなく、セルのほうが余白を持っていた */
+.home-nav {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: clamp(18px, 3.4vh, 48px);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  background: #fff;
+  transform: translateX(-50%);
+}
+
+.home-nav-marker {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform .42s cubic-bezier(.2, .8, .2, 1),
+    width .3s cubic-bezier(.2, .8, .2, 1),
+    opacity .2s ease;
+}
+
+ .home-nav a {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(64px, 5.8vw, 106px);
+  padding: clamp(6px, .5vh, 8px) clamp(10px, 1.25vw, 22px);
+  color: #111;
+  font: 500 clamp(12px, 1.05vw, 20px)/1.1 Arial, sans-serif;
+  letter-spacing: .015em;
+}
+
+/* いま自分のいる場所示すのは、赤ではなく太さだけ */
+.home-nav a.is-current { font-weight: 500; }
+
+.home-nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+.home-nav-sep {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: clamp(3px, .4vw, 7px);
+  color: #dedede;
+  font: 300 clamp(13px, 1.23vw, 24px)/1 Arial, sans-serif;
+}
+
+/* --- 現れ方：ローディングが終わってからピントが合う --- */
+html.is-loading .home-header > a,
+html.is-loading .home-title-main,
+html.is-loading .home-title-sub,
+html.is-loading .home-nav {
+  opacity: 0;
+}
+
+html.is-revealed .home-contact-link { animation: homeFadeIn .8s .1s both; }
+html.is-revealed .home-work-link { animation: homeFadeIn .8s .22s both; }
+html.is-revealed .home-title-main {
+  animation: homeFocusIn 1.15s .3s cubic-bezier(.2, .75, .2, 1) both;
+}
+html.is-revealed .home-title-sub {
+  animation: homeFocusIn 1.25s .45s cubic-bezier(.2, .75, .2, 1) both;
+}
+html.is-revealed .home-nav { animation: homeNavIn .8s .75s both; }
+
+@keyframes homeFocusIn {
+  from { opacity: 0; transform: translateY(.04em); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes homeFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes homeNavIn {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (max-width: 700px) {
+  .home-contact-link { gap: .25em; }
+  .home-work-link { min-width: 0; }
+  .main {
+    min-height: 520px;
+    padding-top: clamp(90px, 17vh, 180px);
+  }
+  .home-title-main,
+  .home-title-sub {
+    font-size: clamp(40px, 12.3vw, 82px);
+  }
+  .home-nav {
+    max-width: calc(100% - 20px);
+  }
+  .home-nav a {
+    min-width: clamp(56px, 17vw, 78px);
+    padding: 9px clamp(6px, 1.8vw, 12px);
+  }
+  .home-nav-sep {
+    padding-inline: clamp(2px, .8vw, 5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-revealed .home-contact-link,
+  html.is-revealed .home-work-link,
+  html.is-revealed .home-title-main,
+  html.is-revealed .home-title-sub,
+  html.is-revealed .home-nav {
     animation: none;
+  }
+  .home-contact-link::after {
+    transition: none;
+  }
+  .home-nav-marker,
+  .home-work-link,
+  .home-contact-link,
+  .home-nav a {
+    transition: none;
   }
 }
