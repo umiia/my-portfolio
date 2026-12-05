@@ -82,16 +82,20 @@
       </div>
     </section>
 
-    <!-- WORK SPACE -->
+    <!-- WORK SPACE — Homeと同じ世界観で再構成 -->
     <section id="works" class="works-section" aria-label="Work Space">
-      <div class="coverflow-main">
-        <div class="coverflow-stage" id="coverflowStage" aria-label="作品を選択" aria-live="polite"></div>
-      </div>
-      <nav class="works-tabs" id="worksTabs" aria-label="作品カテゴリー">
-        <span class="works-tabs-indicator" aria-hidden="true"></span>
-        <button type="button" class="works-tab" data-category="corporate" aria-pressed="false">WORK</button>
+      <header class="works-mini-head">
+        <p class="works-mini-title">Work Space<span class="works-mini-dot" aria-hidden="true">.</span></p>
+        <p class="works-mini-count" id="worksCount">Portfolio — 06</p>
+      </header>
+
+      <div class="scatter-stage" id="scatterStage"></div>
+      <p class="scatter-empty" id="scatterEmpty" hidden>COMING SOON</p>
+
+      <aside class="side-tabs" id="worksTabs" aria-label="作品カテゴリー">
         <button type="button" class="works-tab is-active" data-category="personal" aria-pressed="true">PORTFOLIO</button>
-      </nav>
+        <button type="button" class="works-tab" data-category="corporate" aria-pressed="false">WORK</button>
+      </aside>
     </section>
 
     <!-- CONTACT -->
@@ -139,10 +143,20 @@
   <div id="detail" class="detail" role="dialog" aria-modal="true" aria-label="作品の詳細">
     <button type="button" class="detail-close" aria-label="閉じる">&times;</button>
     <div class="detail-content">
-      <img class="detail-img" id="detailImg" alt="">
+      <figure class="detail-figure">
+        <img class="detail-img" id="detailImg" alt="">
+      </figure>
       <div class="detail-text" id="detailTextBox">
+        <span class="detail-ghost-num" id="detailGhostNum" aria-hidden="true">01</span>
         <p class="detail-category" id="detailCategory"></p>
         <h3 class="detail-title" id="detailTitle"></h3>
+        <span class="detail-rule" aria-hidden="true"></span>
+        <p class="detail-desc" id="detailDesc"></p>
+        <div class="detail-nav">
+          <button type="button" class="detail-arrow" id="detailPrev" aria-label="前の作品">← Prev</button>
+          <span class="detail-counter" id="detailCounter"></span>
+          <button type="button" class="detail-arrow" id="detailNext" aria-label="次の作品">Next →</button>
+        </div>
       </div>
     </div>
   </div>
@@ -268,180 +282,132 @@
       return useThumb ? path.replace(/^images\//, THUMB_DIR) : path;
     }
 
-    const worksSection = document.querySelector('.works-section');
-    const coverflowStage = document.getElementById('coverflowStage');
-    const worksTabs = document.getElementById('worksTabs');
-    const tabButtons = Array.from(worksTabs.querySelectorAll('.works-tab'));
+    // ==========================================================
+    // 2. 散らばる写真 + 右の選択バー（Homeのマーカー式）
+    // ==========================================================
+    const worksSectionEl = document.querySelector('.works-section');
+    const scatterStage = document.getElementById('scatterStage');
+    const scatterEmpty = document.getElementById('scatterEmpty');
+    const worksCountEl = document.getElementById('worksCount');
+    const sideTabs = document.getElementById('worksTabs');
+    const tabButtons = Array.from(sideTabs.querySelectorAll('.works-tab'));
     const mod = (n, length) => ((n % length) + length) % length;
 
     let activeCategory = 'personal';
     let currentWorks = WORKS.filter(function (work) { return work.category === activeCategory; });
     let currentIndex = 0;
-    let coverCards = [];
 
-    function createCover(work, index) {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'coverflow-card';
-      card.dataset.index = String(index);
-      card.setAttribute('aria-label', work.title + ' を選択');
+    // 散らばり方のパターン（位置・大きさ・比率・漂う速さ・奥行き）
+    const SPOTS = [
+      { x: 4,  y: 6,  w: 215, ar: '4 / 3', depth: 0.5, fd: 7.5 },
+      { x: 34, y: 3,  w: 128, ar: '1 / 1', depth: 1.1, fd: 6.2 },
+      { x: 17, y: 33, w: 108, ar: '1 / 1', depth: 1.4, fd: 8.4 },
+      { x: 49, y: 19, w: 122, ar: '3 / 4', depth: 0.8, fd: 7.0 },
+      { x: 62, y: 47, w: 112, ar: '1 / 1', depth: 1.2, fd: 6.6 },
+      { x: 36, y: 60, w: 158, ar: '4 / 3', depth: 0.6, fd: 8.0 },
+      { x: 70, y: 12, w: 96,  ar: '3 / 4', depth: 1.5, fd: 5.8 },
+      { x: 8,  y: 66, w: 120, ar: '4 / 5', depth: 1.0, fd: 7.8 },
+      { x: 55, y: 74, w: 132, ar: '1 / 1', depth: 0.9, fd: 6.9 },
+      { x: 78, y: 62, w: 104, ar: '4 / 3', depth: 1.3, fd: 7.3 }
+    ];
 
-      const image = document.createElement('img');
-      image.src = thumbOf(work.image);
-      image.alt = work.title;
-      image.loading = 'eager';
-      image.decoding = 'async';
-      card.appendChild(image);
-      card.addEventListener('click', function () {
-        if (index === currentIndex) {
-          openDetail(work, card);
-          return;
-        }
-        currentIndex = index;
-        updateCoverFlow();
-      });
-      return card;
-    }
-
-    function fitCovers() {
-      if (!coverflowStage || !currentWorks.length) return;
-      const widthRatio = window.innerWidth <= 700 ? 0.7 : 0.56;
-      const size = Math.max(100, Math.min(
-        coverflowStage.clientWidth * widthRatio,
-        coverflowStage.clientHeight * 0.9,
-        window.innerHeight * 0.64,
-        720
-      ));
-      coverflowStage.style.setProperty('--cover-size', size + 'px');
-    }
-
-    function updateCoverFlow() {
-      if (!currentWorks.length) return;
-      currentIndex = mod(currentIndex, currentWorks.length);
-      const length = currentWorks.length;
-
-      coverCards.forEach(function (card, index) {
-        let offset = index - currentIndex;
-        if (offset > length / 2) offset -= length;
-        if (offset < -length / 2) offset += length;
-
-        let position = 'is-hidden';
-        if (offset === 0) position = 'is-current';
-        else if (offset === -1) position = 'is-prev';
-        else if (offset === 1) position = 'is-next';
-        else if (offset === -2) position = 'is-far-prev';
-        else if (offset === 2) position = 'is-far-next';
-
-        card.className = 'coverflow-card ' + position;
-        card.setAttribute('aria-hidden', position === 'is-hidden' ? 'true' : 'false');
-        card.setAttribute('aria-label', currentWorks[index].title +
-          (offset === 0 ? ' を開く' : ' を選択'));
-        card.tabIndex = position === 'is-hidden' ? -1 : 0;
-      });
-
-
-    }
-
-    function moveTabIndicator(button) {
-      if (!button) return;
-      worksTabs.style.setProperty('--tab-x', button.offsetLeft + 'px');
-      worksTabs.style.setProperty('--tab-width', button.offsetWidth + 'px');
-    }
-
+    // --- 右の選択バー（テキスト式・選択中は赤） ---
     tabButtons.forEach(function (button) {
       button.addEventListener('click', function () {
+        if (button.dataset.category === activeCategory) return;
         activeCategory = button.dataset.category;
         currentIndex = 0;
         renderCategory();
       });
-      button.addEventListener('pointerenter', function () { moveTabIndicator(button); });
-      button.addEventListener('focus', function () { moveTabIndicator(button); });
     });
-    worksTabs.addEventListener('pointerleave', function () {
-      moveTabIndicator(tabButtons.find(function (button) { return button.dataset.category === activeCategory; }));
-    });
+
+    // --- 散らばる写真 ---
+    function createScatter(work, index) {
+      const spot = SPOTS[index % SPOTS.length];
+      const shift = Math.floor(index / SPOTS.length);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'scat';
+      card.setAttribute('aria-label', work.title + ' を開く');
+      card.style.left = Math.min(spot.x + shift * 5, 84) + '%';
+      card.style.top = Math.min(spot.y + shift * 4, 82) + '%';
+      card.style.width = 'min(' + spot.w + 'px, 24vw)';
+      card.style.setProperty('--d', (index * 90) + 'ms');
+      card.style.setProperty('--depth', spot.depth);
+      card.style.zIndex = String(1 + (index % 4));
+
+      const par = document.createElement('span');
+      par.className = 'scat-par';
+      const float = document.createElement('span');
+      float.className = 'scat-float';
+      float.style.setProperty('--fd', spot.fd + 's');
+      float.style.animationDelay = (-index * 1.3) + 's';
+
+      const image = document.createElement('img');
+      image.src = thumbOf(work.image);
+      image.alt = work.title;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.draggable = false;
+      image.style.aspectRatio = spot.ar;
+
+      float.appendChild(image);
+      par.appendChild(float);
+      card.appendChild(par);
+      card.addEventListener('click', function () {
+        currentIndex = index;
+        openDetail(work, card);
+      });
+      return card;
+    }
 
     function renderCategory() {
       currentWorks = WORKS.filter(function (work) { return work.category === activeCategory; });
-      coverCards = [];
-      coverflowStage.innerHTML = '';
+      scatterStage.innerHTML = '';
 
       tabButtons.forEach(function (button) {
         const selected = button.dataset.category === activeCategory;
         button.classList.toggle('is-active', selected);
         button.setAttribute('aria-pressed', selected ? 'true' : 'false');
       });
-      moveTabIndicator(tabButtons.find(function (button) { return button.dataset.category === activeCategory; }));
 
-      if (!currentWorks.length) {
-        const empty = document.createElement('div');
-        empty.className = 'coverflow-empty';
-        empty.innerHTML = '<span>WORK</span><strong>COMING SOON</strong>';
-        coverflowStage.appendChild(empty);
-        return;
+      if (worksCountEl) {
+        worksCountEl.textContent = (activeCategory === 'personal' ? 'Portfolio' : 'Work') +
+          ' — ' + String(currentWorks.length).padStart(2, '0');
       }
+
+      const isEmpty = !currentWorks.length;
+      if (scatterEmpty) scatterEmpty.hidden = !isEmpty;
+      if (isEmpty) return;
 
       currentWorks.forEach(function (work, index) {
-        const card = createCover(work, index);
-        coverCards.push(card);
-        coverflowStage.appendChild(card);
+        scatterStage.appendChild(createScatter(work, index));
       });
-      fitCovers();
-      updateCoverFlow();
+      // 入り直しのアニメーションを効かせる
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { scatterStage.classList.add('is-in'); });
+      });
     }
 
-    function moveSelection(direction) {
-      if (!currentWorks.length) return;
-      currentIndex = mod(currentIndex + direction, currentWorks.length);
-      updateCoverFlow();
+    // マウスで奥行きパララックス（軽くlerpで追随）
+    const reduceMotionQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let targetX = 0, targetY = 0, curX = 0, curY = 0, rafId = null;
+    function parallaxLoop() {
+      curX += (targetX - curX) * 0.06;
+      curY += (targetY - curY) * 0.06;
+      scatterStage.style.setProperty('--mx', curX.toFixed(3));
+      scatterStage.style.setProperty('--my', curY.toFixed(3));
+      if (Math.abs(targetX - curX) > 0.001 || Math.abs(targetY - curY) > 0.001) {
+        rafId = requestAnimationFrame(parallaxLoop);
+      } else { rafId = null; }
     }
-
-    worksSection.addEventListener('keydown', function (event) {
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-        event.preventDefault();
-        moveSelection(event.key === 'ArrowLeft' ? -1 : 1);
-      }
-    });
-
-    let swipeStartX = null;
-    coverflowStage.addEventListener('pointerdown', function (event) {
-      swipeStartX = event.clientX;
-    });
-    coverflowStage.addEventListener('pointerup', function (event) {
-      if (swipeStartX === null) return;
-      const distance = event.clientX - swipeStartX;
-      swipeStartX = null;
-      if (Math.abs(distance) > 48) moveSelection(distance < 0 ? 1 : -1);
-    });
-    coverflowStage.addEventListener('pointercancel', function () { swipeStartX = null; });
-    window.addEventListener('resize', function () {
-      fitCovers();
-      moveTabIndicator(tabButtons.find(function (button) { return button.dataset.category === activeCategory; }));
+    worksSectionEl.addEventListener('pointermove', function (event) {
+      if (reduceMotionQ.matches || event.pointerType === 'touch') return;
+      const rect = worksSectionEl.getBoundingClientRect();
+      targetX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+      targetY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+      if (!rafId) rafId = requestAnimationFrame(parallaxLoop);
     }, { passive: true });
-
-    let workIsVisible = false;
-    let carouselPaused = false;
-    if ('IntersectionObserver' in window) {
-      const worksObserver = new IntersectionObserver(function (entries) {
-        workIsVisible = entries.some(function (entry) { return entry.isIntersecting; });
-      }, { threshold: 0.25 });
-      worksObserver.observe(worksSection);
-    } else {
-      workIsVisible = true;
-    }
-    worksSection.addEventListener('focusin', function () { carouselPaused = true; });
-    worksSection.addEventListener('focusout', function () {
-      setTimeout(function () {
-        carouselPaused = worksSection.contains(document.activeElement);
-      }, 0);
-    });
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      window.setInterval(function () {
-        if (!workIsVisible || carouselPaused || document.hidden ||
-            document.body.classList.contains('detail-open') || !currentWorks.length) return;
-        moveSelection(1);
-      }, 4200);
-    }
 
     renderCategory();
 
@@ -452,6 +418,10 @@
     const detailImg = document.getElementById('detailImg');
     const detailCategory = document.getElementById('detailCategory');
     const detailTitle = document.getElementById('detailTitle');
+    const detailDesc = document.getElementById('detailDesc');
+    const detailCounter = document.getElementById('detailCounter');
+    const detailGhostNum = document.getElementById('detailGhostNum');
+    let detailIndex = 0;
     const detailClose = document.querySelector('.detail-close');
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -490,11 +460,19 @@
 
       lastFocused = document.activeElement;
 
+      detailIndex = Math.max(0, currentWorks.indexOf(work));
+      detail.style.setProperty('--detail-bg', 'url("' + work.image + '")');
       detailImg.style.transform = '';
       detailImg.src = work.image;
       detailImg.alt = work.title;
       detailCategory.textContent = CATEGORY_LABEL[work.category] || '';
       detailTitle.textContent = work.title;
+      if (detailDesc) detailDesc.textContent = work.text || '';
+      if (detailCounter) {
+        detailCounter.textContent =
+          String(detailIndex + 1).padStart(2, '0') + ' / ' + String(currentWorks.length).padStart(2, '0');
+      }
+      if (detailGhostNum) detailGhostNum.textContent = String(detailIndex + 1).padStart(2, '0');
 
       detail.classList.add('is-open', 'is-shown');
       document.body.classList.add('detail-open');
@@ -517,6 +495,7 @@
 
     function closeDetail() {
       if (!detail) return;
+      if (typeof updateCoverFlow === 'function') updateCoverFlow();
 
       detail.classList.remove('is-open', 'is-shown', 'img-ready');
       document.body.classList.remove('detail-open');
@@ -527,6 +506,19 @@
       }
       lastFocused = null;
     }
+
+    function navigateDetail(direction) {
+      if (!currentWorks.length) return;
+      detailIndex = mod(detailIndex + direction, currentWorks.length);
+      currentIndex = detailIndex;
+      detail.classList.remove('img-ready');
+      openDetail(currentWorks[detailIndex], null);
+    }
+
+    const detailPrev = document.getElementById('detailPrev');
+    const detailNext = document.getElementById('detailNext');
+    if (detailPrev) detailPrev.addEventListener('click', function () { navigateDetail(-1); });
+    if (detailNext) detailNext.addEventListener('click', function () { navigateDetail(1); });
 
     if (detailClose) {
       detailClose.addEventListener('click', closeDetail);
@@ -539,7 +531,10 @@
     }
 
     document.addEventListener('keydown', function (e) {
+      if (!detail.classList.contains('is-open')) return;
       if (e.key === 'Escape') closeDetail();
+      if (e.key === 'ArrowLeft') navigateDetail(-1);
+      if (e.key === 'ArrowRight') navigateDetail(1);
     });
 
 
@@ -1357,6 +1352,7 @@
       resize();
     })();
   </script>
+
 
 </body>
 </html>
